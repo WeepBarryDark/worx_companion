@@ -27,10 +27,8 @@ class MyApp extends StatelessWidget {
       // Named routes
       routes: {
         AppRoutes.login: (context) => const LoginPage(),
-        AppRoutes.main: (context) => const MainScaffold(),
+        AppRoutes.dahsboard: (context) => const MainScaffold(),
       },
-
-
     );
   }
 }

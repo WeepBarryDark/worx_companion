@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:worx_companion/features/auth/controllers/login_controller.dart';
 
+import 'package:worx_companion/features/widgets/custom_button.dart';
+import 'package:worx_companion/features/widgets/custom_text_field.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -13,80 +16,48 @@ class _LoginPageState extends State<LoginPage> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  bool _isloading = false;
+  late LoginController _controller;
+
+  bool _isLoading = false;
   bool _obscurePassword = true;
 
   @override
+  void initState() {
+    super.initState();
+    _controller = LoginController(
+      usernameController: _usernameController,
+      passwordController: _passwordController,
+      formKey: _formKey,
+    );
+  }
+
+  @override
   void dispose() {
-    // TODO: implement dispose
     _usernameController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
-    // ✅ Fixed login logic
-    Future<void> _onLoginPressed() async {
-      // Validate form
-      if (!_formKey.currentState!.validate()) {
-        return;
-      }
 
-      setState(() => _isloading = true);
+  void _toggleLoading() {
+    setState(() => _isLoading = !_isLoading);
+  }
 
-      try {
-        final username = _usernameController.text.trim();
-        final password = _passwordController.text.trim();
-
-        // TODO: Replace with real API call
-        // Example: await AuthService.login(username, password);
-        await Future.delayed(const Duration(seconds: 1)); // Simulate API call
-
-        // Mock validation - Accept any non-empty credentials
-        if (username.isNotEmpty && password.isNotEmpty) {
-          if (!mounted) return;
-
-          // ✅ Navigate to main screen (without go_router)
-          Navigator.pushReplacementNamed(context, '/main');
-
-          // Show success message
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Login successful!'),
-              backgroundColor: Colors.green,
-            ),
-          );
-        } else {
-          throw Exception('Invalid credentials');
-        }
-      } catch (e) {
-        if (!mounted) return;
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Login failed: ${e.toString()}'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      } finally {
-        if (mounted) {
-          setState(() => _isloading = false);
-        }
-      }
-    }
+  Future<void> _onLoginPressed() async {
+    // trigger controller；
+    await _controller.onLoginPressed(context, _toggleLoading);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold (
-      appBar: AppBar( title: const  Text('Login'),  centerTitle: true,),
+      appBar: AppBar( centerTitle: true,),
       body:Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
-          child: 
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Card(
-                elevation: 4,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16),),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Card(
                 child: Padding(
                   padding: const EdgeInsets.all(24.0),
                   child: Form(
@@ -95,85 +66,36 @@ class _LoginPageState extends State<LoginPage> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        //header
-                        const Text('Welcome', textAlign: TextAlign.center, 
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 26, color: Color(0xFF1C1C1C)),
-                        ),
+                        //Welcome
+                        Text('Welcome to Worx Companion', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
                         const SizedBox(height: 8,),
-                        const Text('Sign In to Continue', textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Color(0xFF1C1C1C),
-                          ),
-                        ),
+                        //Banner
+                        Text('Sign In to Continue', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium,),
                         const SizedBox(height: 32,),
-
                         //user namename
-                        TextFormField(
-                          controller: _usernameController,
-                          decoration: const InputDecoration(labelText: 'Username', border: OutlineInputBorder(), prefixIcon: Icon(Icons.person_outline) ),
-                        ),
+                        CustomTextField(controller: _usernameController, label: 'Username', icon: Icons.person_outline,),
                         const SizedBox(height: 16,),
-
                         //user password
-                        TextFormField(
+                        CustomTextField(
                           controller: _passwordController,
-                          decoration: InputDecoration(labelText: 'Password', border: OutlineInputBorder(), prefixIcon: Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility), 
-                              onPressed: () {
-                                setState(() { 
-                                  _obscurePassword = !_obscurePassword;
-                                });
-                              }
-                            )
-                          ),
-                          obscureText: _obscurePassword,
+                          label: 'Password',
+                          icon: Icons.lock_outline,
+                          obscure: _obscurePassword,
                           validator: (value) {
-                            if (value == null || value.trim().isEmpty){
+                            if (value == null || value.trim().isEmpty) {
                               return 'Please enter password';
                             }
-                            if (value.length < 4){
+                            if (value.length < 4) {
                               return 'Password must be at least 4 characters';
                             }
                             return null;
                           },
-                          textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) => _onLoginPressed(),
-                          enabled: !_isloading,
+                          onSubmit: (_) => _onLoginPressed(),
+                          enabled: !_isLoading,
                         ),
                         const SizedBox(height: 16,),
-
                         // ✅ Login button with loading state
-                        ElevatedButton(
-                          onPressed: _isloading ? null : _onLoginPressed,
-                          //onPressed: null, 
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1C1C1C),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: _isloading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
-                                  ),
-                                )
-                              : const Text(
-                                  'Login',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                        ),
+                        CustomButton( text: 'Login', onPressed: _onLoginPressed, loading: _isLoading),
                         const SizedBox(height: 20),
 
                         // ✅ Forgot Password (functional)
@@ -196,7 +118,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ),
 
-                                                // ✅ Sign Up (functional)
+                        // ✅ Sign Up (functional)
                         Center(
                           child: TextButton(
                             onPressed: () {
