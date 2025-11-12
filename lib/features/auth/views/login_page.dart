@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:worx_companion/features/auth/controllers/login_controller.dart';
 
-import 'package:worx_companion/features/widgets/custom_button.dart';
-import 'package:worx_companion/features/widgets/custom_text_field.dart';
+import 'package:worx_companion/widgets/custom_button.dart';
+import 'package:worx_companion/widgets/custom_text_input.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -73,13 +73,10 @@ class _LoginPageState extends State<LoginPage> {
                         Text('Sign In to Continue', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium,),
                         const SizedBox(height: 32,),
                         //user namename
-                        CustomTextField(controller: _usernameController, label: 'Username', icon: Icons.person_outline,),
+                        FieldBlock(controller: _usernameController, title: 'Username', prefixIcon: Icons.person_outline, hintText: 'example@example.com'),
                         const SizedBox(height: 16,),
                         //user password
-                        CustomTextField(
-                          controller: _passwordController,
-                          label: 'Password',
-                          icon: Icons.lock_outline,
+                        FieldBlock(controller: _passwordController, title: 'Password', prefixIcon: Icons.lock_outline,
                           obscure: _obscurePassword,
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
@@ -90,8 +87,8 @@ class _LoginPageState extends State<LoginPage> {
                             }
                             return null;
                           },
-                          onSubmit: (_) => _onLoginPressed(),
-                          enabled: !_isLoading,
+                          //onSubmit: (_) => _onLoginPressed(),
+                          //enabled: !_isLoading,
                         ),
                         const SizedBox(height: 16,),
                         // ✅ Login button with loading state

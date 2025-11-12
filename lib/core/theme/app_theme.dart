@@ -59,6 +59,7 @@ class AppTheme {
       headlineSmall: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: _textMain),
       titleLarge:    TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _textMain),
       titleMedium:   TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _textMain),
+      titleSmall:   TextStyle(fontSize: 18, color: _textMain),
       bodyLarge:     TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: _textMain),
       bodyMedium:    TextStyle(fontSize: 13.5, color: _textMain),
       labelLarge:    TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
